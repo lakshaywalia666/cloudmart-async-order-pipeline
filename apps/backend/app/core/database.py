@@ -1,6 +1,15 @@
 import psycopg
+from psycopg.rows import dict_row
 
 from app.core.config import settings
+
+
+def get_database_connection():
+    return psycopg.connect(
+        settings.DATABASE_URL,
+        connect_timeout=3,
+        row_factory=dict_row,
+    )
 
 
 def check_database_connection():
@@ -10,7 +19,7 @@ def check_database_connection():
         }
 
     try:
-        with psycopg.connect(settings.DATABASE_URL, connect_timeout=3) as connection:
+        with get_database_connection() as connection:
             with connection.cursor() as cursor:
                 cursor.execute("SELECT 1")
                 cursor.fetchone()
@@ -24,3 +33,24 @@ def check_database_connection():
             "status": "error",
             "message": str(error)
         }
+
+
+def init_database():
+    if not settings.DATABASE_URL:
+        return
+
+    with get_database_connection() as connection:
+        with connection.cursor() as cursor:
+            cursor.execute(
+                """
+                CREATE TABLE IF NOT EXISTS orders (
+                    id SERIAL PRIMARY KEY,
+                    product_id INTEGER NOT NULL,
+                    quantity INTEGER NOT NULL,
+                    status TEXT NOT NULL DEFAULT 'pending',
+                    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+                );
+                """
+            )
+
+        connection.commit()
