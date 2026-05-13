@@ -1,5 +1,6 @@
 from fastapi import APIRouter, HTTPException
 
+from app.core.cache import enqueue_order_job
 from app.core.config import settings
 from app.core.database import get_database_connection
 from app.models.order import OrderCreate
@@ -28,9 +29,12 @@ def create_order(order: OrderCreate):
 
             connection.commit()
 
+        queue_result = enqueue_order_job(created_order)
+
         return {
             "message": "Order created successfully",
             "order": created_order,
+            "queue": queue_result,
         }
 
     except Exception as error:
