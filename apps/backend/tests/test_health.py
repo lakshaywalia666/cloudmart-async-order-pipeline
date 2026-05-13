@@ -16,3 +16,4 @@ def test_health_check():
     assert data["version"] == "0.1.0"
     assert data["environment"] == "local"
     assert data["database"]["status"] in ["not_configured", "ok", "error"]
+    assert data["redis"]["status"] in ["not_configured", "ok", "error"]

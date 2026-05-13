@@ -1,5 +1,6 @@
 from fastapi import APIRouter
 
+from app.core.cache import check_redis_connection
 from app.core.config import settings
 from app.core.database import check_database_connection
 
@@ -14,4 +15,5 @@ def health_check():
         "version": settings.APP_VERSION,
         "environment": settings.ENVIRONMENT,
         "database": check_database_connection(),
+        "redis": check_redis_connection(),
     }
