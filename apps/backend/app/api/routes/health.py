@@ -1,6 +1,7 @@
 from fastapi import APIRouter
 
 from app.core.config import settings
+from app.core.database import check_database_connection
 
 router = APIRouter()
 
@@ -12,4 +13,5 @@ def health_check():
         "service": "cloudmart-backend",
         "version": settings.APP_VERSION,
         "environment": settings.ENVIRONMENT,
+        "database": check_database_connection(),
     }
