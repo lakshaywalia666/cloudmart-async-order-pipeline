@@ -1,4 +1,4 @@
-# CloudMart Enterprise Platform
+# CloudMart Order Pipeline
 
 CloudMart is a scratch-built enterprise DevOps learning project.
 

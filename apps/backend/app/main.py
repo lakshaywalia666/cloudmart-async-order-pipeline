@@ -22,7 +22,7 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(
     title=settings.APP_NAME,
-    description="Backend service for CloudMart Enterprise Platform",
+    description="Backend service for CloudMart Order Pipeline",
     version=settings.APP_VERSION,
     lifespan=lifespan,
 )

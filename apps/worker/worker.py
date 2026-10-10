@@ -27,6 +27,7 @@ def get_redis_client():
     return redis.from_url(
         REDIS_URL,
         socket_connect_timeout=3,
+        socket_timeout=10,
         decode_responses=True,
     )
 
@@ -76,7 +77,22 @@ def main():
     logger.info("Worker listening on queue: %s", QUEUE_NAME)
 
     while True:
-        job = redis_client.blpop(QUEUE_NAME, timeout=5)
+        try:
+            try:
+            try:
+            job = redis_client.blpop(QUEUE_NAME, timeout=5)
+        except (redis.exceptions.TimeoutError, redis.exceptions.ConnectionError):
+            logger.warning("Queue connection interrupted; retrying")
+            time.sleep(1)
+            continue
+        except (redis.exceptions.TimeoutError, redis.exceptions.ConnectionError):
+            logger.warning("Queue connection interrupted; retrying")
+            time.sleep(1)
+            continue
+        except (redis.exceptions.TimeoutError, redis.exceptions.ConnectionError):
+            logger.warning("Queue connection interrupted; retrying")
+            time.sleep(1)
+            continue
 
         if job is None:
             logger.info("No jobs found. Waiting...")
