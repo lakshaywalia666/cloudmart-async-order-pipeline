@@ -1,0 +1,80 @@
+services:
+  backend:
+    build:
+      context: ./apps/backend
+      dockerfile: Dockerfile
+    container_name: cloudmart-backend
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      APP_NAME: CloudMart Backend API
+      APP_VERSION: 0.1.0
+      ENVIRONMENT: docker-compose
+      DATABASE_URL: postgresql://cloudmart_user:${DEMO_DB_PASSWORD:?Set DEMO_DB_PASSWORD}@postgres:5432/cloudmart_db
+      REDIS_URL: redis://redis:6379/0
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - cloudmart-network
+
+  worker:
+    build:
+      context: ./apps/worker
+      dockerfile: Dockerfile
+    container_name: cloudmart-worker
+    environment:
+      DATABASE_URL: postgresql://cloudmart_user:${DEMO_DB_PASSWORD:?Set DEMO_DB_PASSWORD}@postgres:5432/cloudmart_db
+      REDIS_URL: redis://redis:6379/0
+      QUEUE_NAME: cloudmart:order_jobs
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - cloudmart-network
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: cloudmart-postgres
+    environment:
+      POSTGRES_USER: cloudmart_user
+      POSTGRES_PASSWORD: ${DEMO_DB_PASSWORD:?Set DEMO_DB_PASSWORD}
+      POSTGRES_DB: cloudmart_db
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - cloudmart-postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cloudmart_user -d cloudmart_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - cloudmart-network
+
+  redis:
+    image: redis:7-alpine
+    container_name: cloudmart-redis
+    ports:
+      - "127.0.0.1:6379:6379"
+    volumes:
+      - cloudmart-redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - cloudmart-network
+
+networks:
+  cloudmart-network:
+    driver: bridge
+
+volumes:
+  cloudmart-postgres-data:
+  cloudmart-redis-data:
