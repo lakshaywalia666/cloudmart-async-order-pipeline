@@ -1,138 +1,35 @@
 # CloudMart Order Pipeline
 
-CloudMart is a scratch-built enterprise DevOps learning project.
+A local order-processing system built with FastAPI, PostgreSQL, Redis and a Python worker. The API stores an order and queues a job; the worker updates the persisted order to `processed`.
 
-## Goal
+[Interactive browser edition](https://lakshaywalia.com/demos/browser/?project=cloudmart-order-pipeline) · [Portfolio](https://lakshaywalia.com/projects.html)
 
-Build a professional cloud-native platform from zero using:
+## Run the actual backend locally
 
-- Linux
-- Git and GitHub
-- Docker
-- Docker Compose
-- Ansible
-- Terraform
-- AWS
-- ECR
-- EKS
-- Kubernetes
-- Helm
-- Argo CD
-- GitHub Actions
-- Trivy
-- SonarQube
-- Prometheus
-- Grafana
-- Loki / EFK
-- AWS Secrets Manager
-- External Secrets Operator
-
-## Current Architecture
-
-CloudMart currently runs locally using Docker Compose with:
-
-- Backend API: Python FastAPI
-- Worker service: Python background worker
-- Database: PostgreSQL
-- Queue: Redis
-
-## Current Order Flow
-
-```text
-POST /orders
-  ↓
-Backend saves order in PostgreSQL as pending
-  ↓
-Backend pushes job to Redis queue
-  ↓
-Worker reads Redis queue
-  ↓
-Worker updates order status to processed
-```
-
-## Environments
-
-- Local: Dell Windows PC with WSL Ubuntu
-- Staging: Home server
-- Cloud: AWS
-
-## Project Structure
-
-```text
-apps/
-  frontend/
-  backend/
-  worker/
-
-infra/
-  terraform/
-  ansible/
-
-helm/
-  cloudmart/
-
-k8s/
-  raw-yaml/
-
-gitops/
-  apps/
-  values/
-
-docs/
-.github/
-  workflows/
-```
-
-## Run Locally
+Generate a local demo password and set `DEMO_DB_PASSWORD` in your shell, then run:
 
 ```bash
-docker compose up -d --build
+docker compose up --build -d
+curl http://127.0.0.1:8000/health
+curl http://127.0.0.1:8000/products
+curl -X POST http://127.0.0.1:8000/orders -H "Content-Type: application/json" -d '{"product_id":1,"quantity":1}'
+curl http://127.0.0.1:8000/orders
 ```
 
-## Stop Locally
+On PowerShell, set the variable with `$env:DEMO_DB_PASSWORD = "your-generated-local-value"`. On macOS/Linux use `export DEMO_DB_PASSWORD="your-generated-local-value"`. Do not commit the value.
 
-```bash
-docker compose down
-```
+API documentation is at <http://127.0.0.1:8000/docs>. Stop with `docker compose down`. The demo volume keeps its local data unless you explicitly remove it.
 
-## Test Backend
+## Scope
 
-```bash
-cd apps/backend
-source .venv/bin/activate
-pytest
-```
+The implemented flow is local API → PostgreSQL → Redis → worker → persisted status. Cloud infrastructure, GitOps delivery and observability listed in the learning plan are future work. The portfolio browser edition uses fictional browser-local state and does not run this backend.
 
-## Useful Commands
+## Validation
 
-Health check:
+The repository includes backend route tests. Run `pytest` from `apps/backend` after installing its requirements. The worker is also checked in an isolated local integration flow before publication.
 
-```bash
-curl http://localhost:8000/health
-```
+## Verified order flow
 
-Create order:
+A fresh local API and worker build passed five backend tests. An order was created as `pending`, processed through Redis by the worker, and returned from PostgreSQL as `processed`.
 
-```bash
-curl -s -X POST http://localhost:8000/orders \
-  -H "Content-Type: application/json" \
-  -d '{"product_id": 3, "quantity": 1}' | jq
-```
-
-View orders:
-
-```bash
-curl -s http://localhost:8000/orders | jq
-```
-
-Worker logs:
-
-```bash
-docker compose logs worker --tail 50
-```
-
-## Current Status
-
-- Day 0: Workstation setup and project structure completed
-- Day 1: Backend API, tests, and Dockerfile completed
-- Day 2: Docker Compose, PostgreSQL, Redis, orders API, Redis queue, and worker service completed
+![CloudMart API returning a processed order from the local database](docs/screenshots/processed-order.jpg)

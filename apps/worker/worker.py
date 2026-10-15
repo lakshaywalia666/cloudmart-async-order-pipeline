@@ -78,17 +78,7 @@ def main():
 
     while True:
         try:
-            try:
-            try:
             job = redis_client.blpop(QUEUE_NAME, timeout=5)
-        except (redis.exceptions.TimeoutError, redis.exceptions.ConnectionError):
-            logger.warning("Queue connection interrupted; retrying")
-            time.sleep(1)
-            continue
-        except (redis.exceptions.TimeoutError, redis.exceptions.ConnectionError):
-            logger.warning("Queue connection interrupted; retrying")
-            time.sleep(1)
-            continue
         except (redis.exceptions.TimeoutError, redis.exceptions.ConnectionError):
             logger.warning("Queue connection interrupted; retrying")
             time.sleep(1)
